@@ -1,0 +1,259 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============ Design tokens ============ */
+:root {
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --surface-2: #eef0f6;
+  --surface-3: #e4e8f2;
+  --surface-glass: rgba(255, 255, 255, 0.78);
+  --border: rgba(15, 23, 42, 0.07);
+  --border-strong: rgba(15, 23, 42, 0.14);
+  --text: #0d1326;
+  --muted: #5c6577;
+  --muted-2: #98a0b3;
+  --brand: #635bff;
+  --brand-2: #0891b2;
+  --brand-rgb: 99 91 255;
+  --brand-2-rgb: 8 145 178;
+  --ok-rgb: 5 150 105;
+  --warn-rgb: 217 119 6;
+  --danger-rgb: 225 29 72;
+  --ring: rgba(99, 91, 255, 0.45);
+  --ok: #059669;
+  --warn: #d97706;
+  --danger: #e11d48;
+  --sil: #dfe3ee;
+  --sil-2: #d3d8e8;
+  --muscle-stroke: rgba(15, 23, 42, 0.22);
+  --shadow-soft: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 16px -2px rgba(16, 24, 40, 0.06);
+  --shadow-lift: 0 4px 8px -2px rgba(16, 24, 40, 0.08), 0 20px 44px -8px rgba(16, 24, 40, 0.16);
+}
+
+.dark {
+  --bg: #07090f;
+  --surface: #0d1120;
+  --surface-2: #141a2e;
+  --surface-3: #1c2440;
+  --surface-glass: rgba(13, 17, 32, 0.75);
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text: #e9edf8;
+  --muted: #8b94a9;
+  --muted-2: #5f6880;
+  --brand: #7c73ff;
+  --brand-2: #22d3ee;
+  --brand-rgb: 124 115 255;
+  --brand-2-rgb: 34 211 238;
+  --ok-rgb: 52 211 153;
+  --warn-rgb: 251 191 36;
+  --danger-rgb: 251 113 133;
+  --ring: rgba(124, 115, 255, 0.55);
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --danger: #fb7185;
+  --sil: #151b2c;
+  --sil-2: #1b2338;
+  --muscle-stroke: rgba(3, 6, 14, 0.5);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px -4px rgba(0, 0, 0, 0.4);
+  --shadow-lift: 0 8px 16px -4px rgba(0, 0, 0, 0.5), 0 28px 60px -12px rgba(0, 0, 0, 0.55);
+}
+
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-feature-settings: "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* smooth animated theme switch */
+html.theme-transition,
+html.theme-transition * {
+  transition: background-color 0.35s ease, border-color 0.35s ease,
+    color 0.35s ease, fill 0.6s ease, box-shadow 0.35s ease !important;
+}
+
+/* focus */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* skip link */
+.skip-link {
+  position: fixed;
+  top: -56px;
+  left: 16px;
+  z-index: 100;
+  background: var(--brand);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 14px;
+  transition: top 0.2s ease;
+}
+.skip-link:focus { top: 12px; }
+
+/* scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* skeleton shimmer */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-radius: 10px;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--surface-3), transparent);
+  background-size: 400px 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+/* body map */
+.mg path.m {
+  stroke: var(--muscle-stroke);
+  stroke-width: 1.1;
+  transition: fill 1s ease, filter 0.25s ease, stroke 0.25s ease;
+  cursor: pointer;
+}
+.mg:hover path.m { filter: brightness(1.18) drop-shadow(0 0 6px rgba(128, 128, 160, 0.5)); }
+.mg.mg-selected path.m,
+.mg:focus-visible path.m {
+  stroke: var(--brand);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 7px var(--ring));
+}
+.mg:focus-visible { outline: none; }
+.mg .deco {
+  pointer-events: none;
+  fill: none;
+  stroke: rgba(3, 6, 14, 0.3);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+/* injured areas get a dashed amber outline */
+.mg.mg-injured path.m {
+  stroke: var(--warn);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 3;
+}
+
+/* premium gradient text */
+.gradient-text {
+  background: linear-gradient(90deg, var(--brand-2), var(--brand));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* animated shimmer gradient text */
+.gradient-text-animated {
+  background: linear-gradient(90deg, var(--brand-2), var(--brand), var(--brand-2));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: grad-shift 4s linear infinite;
+}
+@keyframes grad-shift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+/* streak flame flicker */
+.flame {
+  animation: flame-flicker 1.3s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+@keyframes flame-flicker {
+  0%, 100% { transform: scale(1) rotate(-2deg); }
+  30% { transform: scale(1.12) rotate(2deg); }
+  60% { transform: scale(0.96) rotate(-1deg); }
+}
+
+/* gentle float for hero elements */
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.float-y { animation: float-y 3.5s ease-in-out infinite; }
+
+/* ============ apple-fitness style login primitives ============ */
+@keyframes sheen-sweep {
+  0% { transform: translateX(-160%) skewX(-18deg); }
+  60%, 100% { transform: translateX(320%) skewX(-18deg); }
+}
+.sheen { position: relative; overflow: hidden; }
+.sheen::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.07), transparent);
+  animation: sheen-sweep 6s ease-in-out infinite;
+  pointer-events: none;
+}
+.noise::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes ring-glow {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.9; }
+}
+.ring-glow { animation: ring-glow 4s ease-in-out infinite; }
+
+/* squat fallback animation (login hero) */
+@keyframes squat-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(14px); }
+}
+.squat { animation: squat-bob 1.6s ease-in-out infinite; }
+@keyframes leg-bend-l {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-14deg); }
+}
+@keyframes leg-bend-r {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(14deg); }
+}
+.leg-l { transform-origin: 54px 72px; animation: leg-bend-l 1.6s ease-in-out infinite; }
+.leg-r { transform-origin: 66px 72px; animation: leg-bend-r 1.6s ease-in-out infinite; }
+
+/* subtle grid backdrop for hero areas */
+.hero-grid {
+  background-image: linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 0%, #000 30%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

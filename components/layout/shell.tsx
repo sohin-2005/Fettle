@@ -14,9 +14,9 @@ import { OnboardingWizard } from "@/components/onboarding/onboarding";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
-import { useTheme } from "@/components/theme";
-import { useAuth } from "@/lib/auth";
-import { useApp } from "@/lib/store";
+import { useTheme } from "@/lib/state/theme";
+import { useAuth } from "@/lib/state/auth";
+import { useApp } from "@/lib/state/store";
 import { cn } from "@/lib/utils";
 
 const NAV_SHORTCUTS: Record<string, string> = {

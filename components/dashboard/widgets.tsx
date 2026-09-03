@@ -17,18 +17,18 @@ import {
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useTheme } from "@/components/theme";
-import { useApp } from "@/lib/store";
-import { cautionsFor } from "@/lib/health";
-import { MUSCLES, SPLITS, SPLIT_MUSCLES } from "@/lib/muscles";
+import { useTheme } from "@/lib/state/theme";
+import { useApp } from "@/lib/state/store";
+import { cautionsFor } from "@/lib/domain/health";
+import { MUSCLES, SPLITS, SPLIT_MUSCLES } from "@/lib/domain/muscles";
 import {
   colorFor,
   guessSplit,
   insights,
   readiness,
   suggest,
-} from "@/lib/recovery";
-import type { Insight } from "@/lib/types";
+} from "@/lib/domain/recovery";
+import type { Insight } from "@/lib/domain/types";
 import { cn, fmtDate, fmtTime } from "@/lib/utils";
 
 /* ---------- animated counter ---------- */
@@ -133,8 +133,22 @@ export function FocusCard() {
       : [];
 
   return (
-    <Card className="overflow-hidden">
-      <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-brand/10 blur-3xl" />
+    <Card>
+      {/*
+        The glow is deliberately larger than the card and bleeds past its top-right
+        corner, so it has to be clipped. It must NOT be clipped by the Card itself:
+        `overflow-hidden` on the Card would leave 64px of hidden scrollable overflow,
+        and focusing any button in here (the "Log …" CTA) makes the browser scroll
+        that hidden box to reveal the focused child — permanently shoving the header
+        and readiness ring 64px off the left edge. Clipping in a sibling layer that
+        contains nothing focusable keeps the card itself un-scrollable.
+      */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl2"
+      >
+        <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-brand/10 blur-3xl" />
+      </div>
       <CardHeader icon={<Sparkles size={13} />} title="Today's focus" />
       <CardBody className="flex flex-col items-center gap-6 sm:flex-row">
         {/* ring */}
@@ -174,8 +188,13 @@ export function FocusCard() {
           </div>
         </div>
 
-        {/* content */}
-        <div className="min-w-0 flex-1 text-center sm:text-left">
+        {/*
+          w-full matters on mobile: the parent is `flex-col items-center` there,
+          and `align-items: center` sizes this column to its max-content width
+          rather than stretching it — which pushed the blurb onto one long line
+          and gave the whole page a horizontal scrollbar.
+        */}
+        <div className="w-full min-w-0 flex-1 text-center sm:text-left">
           {s.kind === "welcome" ? (
             <>
               <h3 className="text-[22px] font-extrabold tracking-tight">

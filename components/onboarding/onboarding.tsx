@@ -16,14 +16,14 @@ import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { burstConfetti } from "@/components/fx/confetti";
-import { useApp } from "@/lib/store";
+import { useApp } from "@/lib/state/store";
 import {
   CONDITIONS,
   EXPERIENCE,
   GOALS,
   INJURY_AREAS,
   type HealthProfile,
-} from "@/lib/health";
+} from "@/lib/domain/health";
 import { cn } from "@/lib/utils";
 
 const STEPS = [
@@ -84,7 +84,9 @@ export function OnboardingWizard() {
       wide
       footer={
         <>
-          {step > 0 && step < 3 && (
+          {/* available on the review step too — you should be able to go back
+              and correct an answer before committing the profile */}
+          {step > 0 && (
             <Button variant="ghost" onClick={() => setStep((s) => s - 1)}>
               <ArrowLeft size={14} /> Back
             </Button>

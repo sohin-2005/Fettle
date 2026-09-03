@@ -15,9 +15,9 @@ import { Skeleton } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AreaTrend, Donut, HBars, Heatmap } from "@/components/charts/charts";
-import { useApp } from "@/lib/store";
-import { MUSCLES, MUSCLE_KEYS, SPLITS, SPLIT_KEYS } from "@/lib/muscles";
-import { dayKey } from "@/lib/recovery";
+import { useApp } from "@/lib/state/store";
+import { MUSCLES, MUSCLE_KEYS, SPLITS, SPLIT_KEYS } from "@/lib/domain/muscles";
+import { dayKey } from "@/lib/domain/recovery";
 
 const SPLIT_COLORS: Record<string, string> = {
   push: "var(--brand)",
@@ -133,14 +133,14 @@ export default function AnalyticsPage() {
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-2">
-      <Card>
+      <Card className="min-w-0">
         <CardHeader icon={<Dumbbell size={13} />} title="Volume by muscle · 30 days" />
         <CardBody>
           <HBars data={volume} />
         </CardBody>
       </Card>
 
-      <Card>
+      <Card className="min-w-0">
         <CardHeader icon={<PieChart size={13} />} title="Split distribution · 30 days" />
         <CardBody>
           <Donut
@@ -151,14 +151,14 @@ export default function AnalyticsPage() {
         </CardBody>
       </Card>
 
-      <Card>
+      <Card className="min-w-0">
         <CardHeader icon={<TrendingUp size={13} />} title="Sessions per week · 8 weeks" />
         <CardBody>
           <AreaTrend values={trend.values} labels={trend.labels} />
         </CardBody>
       </Card>
 
-      <Card>
+      <Card className="min-w-0">
         <CardHeader icon={<CalendarRange size={13} />} title="Training heatmap · 16 weeks" />
         <CardBody>
           <Heatmap weeks={heatmap.weeks} monthLabels={heatmap.monthLabels} />

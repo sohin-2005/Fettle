@@ -136,6 +136,8 @@ export function AreaTrend({ values, labels }: { values: number[]; labels: string
   const W = 340;
   const H = 110;
   const PAD = 6;
+  // `pts[pts.length - 1]` below is unguarded, so an empty series would throw.
+  if (!values.length) return null;
   const max = Math.max(1, ...values);
   const pts = values.map((v, i) => [
     PAD + (i * (W - PAD * 2)) / Math.max(1, values.length - 1),
@@ -206,35 +208,48 @@ export function Heatmap({
 }) {
   const max = Math.max(1, ...weeks.flat());
   return (
-    <div>
-      <div className="flex gap-[5px] overflow-x-auto pb-1">
-        {weeks.map((week, w) => (
-          <div key={w} className="flex flex-col gap-[5px]">
-            {week.map((count, d) => {
-              const alpha = count === 0 ? 0 : 0.25 + 0.75 * (count / max);
-              return (
-                <div
-                  key={d}
-                  title={count ? `${count} muscle groups trained` : "Rest day"}
-                  className="h-3.5 w-3.5 rounded-[4px] border border-line"
-                  style={{
-                    background:
-                      count === 0
-                        ? "var(--surface-2)"
-                        : `rgb(var(--brand-rgb) / ${alpha.toFixed(2)})`,
-                  }}
-                />
-              );
-            })}
+    <div className="min-w-0">
+      {/*
+        The grid and its month labels share ONE horizontal scroller. Previously
+        the labels sat in their own non-scrolling row, so on a narrow screen
+        their fixed 19px columns (16 of them) pushed the whole page sideways —
+        and had the grid ever been scrolled, the labels would not have followed it.
+      */}
+      <div className="overflow-x-auto pb-1">
+        <div className="w-max">
+          <div className="flex gap-[5px]">
+            {weeks.map((week, w) => (
+              <div key={w} className="flex flex-col gap-[5px]">
+                {week.map((count, d) => {
+                  const alpha = count === 0 ? 0 : 0.25 + 0.75 * (count / max);
+                  return (
+                    <div
+                      key={d}
+                      title={count ? `${count} muscle groups trained` : "Rest day"}
+                      className="h-3.5 w-3.5 rounded-[4px] border border-line"
+                      style={{
+                        background:
+                          count === 0
+                            ? "var(--surface-2)"
+                            : `rgb(var(--brand-rgb) / ${alpha.toFixed(2)})`,
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-      <div className="mt-1.5 flex gap-[5px]">
-        {monthLabels.map((m, i) => (
-          <span key={i} className="w-[19px] flex-none font-mono text-[9.5px] text-muted2">
-            {m ?? ""}
-          </span>
-        ))}
+          <div className="mt-1.5 flex gap-[5px]">
+            {monthLabels.map((m, i) => (
+              <span
+                key={i}
+                className="w-[19px] flex-none font-mono text-[9.5px] text-muted2"
+              >
+                {m ?? ""}
+              </span>
+            ))}
+          </div>
+        </div>
       </div>
       <div className="mt-3 flex items-center justify-end gap-1.5 text-[10.5px] text-muted2">
         Less

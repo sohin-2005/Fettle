@@ -1,12 +1,12 @@
-"use client";
-
-import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Fettle brand mark — low-poly torso.
- * Prefers /logo.png (drop your PNG into public/logo.png); falls back to a
- * built-in vector recreation so the brand never breaks.
+ * Fettle brand mark — a low-poly torso, drawn inline as SVG.
+ *
+ * This used to try `/logo.png` first and fall back to the vector on error,
+ * but no such file ships with the repo, so every page load cost a 404 and a
+ * flash of the wrong mark. The vector is the brand; it scales, themes and
+ * costs no request.
  */
 export function FettleMark({
   className,
@@ -15,7 +15,6 @@ export function FettleMark({
   className?: string;
   rounded?: boolean;
 }) {
-  const [imgOk, setImgOk] = useState(true);
   return (
     <span
       className={cn(
@@ -24,18 +23,7 @@ export function FettleMark({
         className
       )}
     >
-      {imgOk ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src="/logo.png"
-          alt=""
-          aria-hidden="true"
-          className="h-full w-full object-contain p-[8%]"
-          onError={() => setImgOk(false)}
-        />
-      ) : (
-        <PolyTorso className="h-[82%] w-[82%]" />
-      )}
+      <PolyTorso className="h-[82%] w-[82%]" />
     </span>
   );
 }

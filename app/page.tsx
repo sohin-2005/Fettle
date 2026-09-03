@@ -11,9 +11,9 @@ import {
   RecentSessions,
 } from "@/components/dashboard/widgets";
 import { ForecastCard, PlannerCard } from "@/components/dashboard/planner";
-import { useApp } from "@/lib/store";
-import { MUSCLE_KEYS } from "@/lib/muscles";
-import { avgReadiness, currentStreak, dayKey, readiness } from "@/lib/recovery";
+import { useApp } from "@/lib/state/store";
+import { MUSCLE_KEYS } from "@/lib/domain/muscles";
+import { avgReadiness, currentStreak, dayKey, readiness } from "@/lib/domain/recovery";
 
 export default function DashboardPage() {
   const { sessions, settings, hydrated, now } = useApp();
@@ -89,9 +89,14 @@ export default function DashboardPage() {
         />
       </div>
 
-      {/* main grid */}
+      {/*
+        min-w-0 on both columns: a grid item defaults to `min-width: auto`, so it
+        refuses to shrink below its content's min-content width. On a phone that
+        let one wide card stretch the single-column track to 470px and gave the
+        whole page a horizontal scrollbar.
+      */}
       <div className="grid gap-5 lg:grid-cols-2">
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           <FocusCard />
           <PlannerCard />
           <Card>
@@ -101,7 +106,7 @@ export default function DashboardPage() {
             </CardBody>
           </Card>
         </div>
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           <ForecastCard />
           <InsightsCard />
           <RecentSessions />

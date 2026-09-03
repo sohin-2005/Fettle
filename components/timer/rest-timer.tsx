@@ -7,16 +7,28 @@ import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
 const PRESETS = [60, 90, 120, 180];
+const DEFAULT_SECS = 90;
 const R = 44;
 const C = 2 * Math.PI * R;
+
+/** "90" -> "1m 30s", "60" -> "1m", "45" -> "45s" */
+function fmtPreset(secs: number): string {
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  if (!m) return `${s}s`;
+  return s ? `${m}m ${s}s` : `${m}m`;
+}
 
 function chime() {
   try {
     const Ctx =
       window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext })
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
         .webkitAudioContext;
+    if (!Ctx) return;
     const ctx = new Ctx();
+    // one AudioContext per chime; browsers cap how many can stay open, so
+    // close it once the last note has finished playing
     const play = (freq: number, at: number, dur: number) => {
       const o = ctx.createOscillator();
       const g = ctx.createGain();
@@ -31,8 +43,9 @@ function chime() {
     };
     play(880, 0, 0.2);
     play(1318, 0.24, 0.35);
+    setTimeout(() => void ctx.close().catch(() => {}), 1500);
   } catch {
-    /* audio unavailable */
+    /* audio unavailable (blocked autoplay, no Web Audio, …) */
   }
 }
 
@@ -44,30 +57,34 @@ export function RestTimer({
   onClose: () => void;
 }) {
   const { toast } = useToast();
-  const [total, setTotal] = useState(90);
-  const [remaining, setRemaining] = useState(90);
+  const [total, setTotal] = useState(DEFAULT_SECS);
+  const [remaining, setRemaining] = useState(DEFAULT_SECS);
   const [running, setRunning] = useState(false);
   const endAt = useRef(0);
+  /** Guards the end-of-rest chime: the 200ms tick can fire again before the
+   *  `running` state flip tears the interval down, which double-rang it. */
+  const firedRef = useRef(false);
 
   const start = useCallback((secs: number) => {
     setTotal(secs);
     setRemaining(secs);
     endAt.current = Date.now() + secs * 1000;
+    firedRef.current = false;
     setRunning(true);
   }, []);
 
   useEffect(() => {
-    if (open) start(90);
+    if (open) start(DEFAULT_SECS);
     else setRunning(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, start]);
 
   useEffect(() => {
     if (!running) return;
     const t = setInterval(() => {
       const left = Math.max(0, Math.ceil((endAt.current - Date.now()) / 1000));
       setRemaining(left);
-      if (left <= 0) {
+      if (left <= 0 && !firedRef.current) {
+        firedRef.current = true;
         setRunning(false);
         chime();
         toast("Rest over — next set!", "info");
@@ -76,18 +93,21 @@ export function RestTimer({
     return () => clearInterval(t);
   }, [running, toast]);
 
-  const pause = () => {
-    setRunning(false);
-  };
+  const pause = () => setRunning(false);
+
   const resume = () => {
     endAt.current = Date.now() + remaining * 1000;
     setRunning(true);
   };
+
   const addThirty = () => {
     const next = remaining + 30;
     setRemaining(next);
     setTotal((t) => Math.max(t, next));
     endAt.current = Date.now() + next * 1000;
+    // adding time after the bell re-arms it and resumes the countdown
+    firedRef.current = false;
+    setRunning(true);
   };
 
   const mm = Math.floor(remaining / 60);
@@ -203,8 +223,7 @@ export function RestTimer({
                     : "border-line text-muted2 hover:text-ink"
                 )}
               >
-                {p >= 60 ? `${p / 60}m` : `${p}s`}
-                {p % 60 !== 0 ? ` ${p % 60}s` : ""}
+                {fmtPreset(p)}
               </button>
             ))}
           </div>

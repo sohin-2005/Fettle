@@ -9,17 +9,17 @@ import { Badge, Skeleton } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/tabs";
 import { EmptyState } from "@/components/ui/empty-state";
-import { useTheme } from "@/components/theme";
-import { useApp } from "@/lib/store";
-import { MUSCLES, MUSCLE_KEYS, SPLITS } from "@/lib/muscles";
+import { useTheme } from "@/lib/state/theme";
+import { useApp } from "@/lib/state/store";
+import { MUSCLES, MUSCLE_KEYS, SPLITS } from "@/lib/domain/muscles";
 import {
   colorFor,
   readiness,
   recoveryHours,
   statusOf,
   STATUS_LABEL,
-} from "@/lib/recovery";
-import type { MuscleKey } from "@/lib/types";
+} from "@/lib/domain/recovery";
+import type { MuscleKey } from "@/lib/domain/types";
 import { agoStr, cn, fmtDateFull } from "@/lib/utils";
 
 export default function BodyMapPage() {
@@ -245,7 +245,7 @@ function MuscleDetail({
       <dl className="mt-5 grid grid-cols-2 gap-3 text-[12.5px]">
         <div className="rounded-xl border border-line bg-surface2 p-3">
           <dt className="text-muted">Last trained</dt>
-          <dd className="mt-0.5 font-bold">{agoStr(r.last)}</dd>
+          <dd className="mt-0.5 font-bold">{agoStr(r.last, now)}</dd>
         </div>
         <div className="rounded-xl border border-line bg-surface2 p-3">
           <dt className="text-muted">Recovery window</dt>

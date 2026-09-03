@@ -23,10 +23,11 @@ import { ConfirmDialog } from "@/components/ui/dialog";
 import { Dropdown, MenuItem } from "@/components/ui/dropdown";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
-import { useApp } from "@/lib/store";
-import { MUSCLES, SPLITS, SPLIT_KEYS } from "@/lib/muscles";
-import { guessSplit } from "@/lib/recovery";
-import type { Session, SplitKey } from "@/lib/types";
+import { useApp } from "@/lib/state/store";
+import { MUSCLES, SPLITS, SPLIT_KEYS } from "@/lib/domain/muscles";
+import { guessSplit } from "@/lib/domain/recovery";
+import type { Session, SplitKey } from "@/lib/domain/types";
+import { CSV_FILENAME } from "@/lib/constants";
 import { cn, downloadFile, fmtDate, fmtTime, sessionsToCsv } from "@/lib/utils";
 
 const PAGE_SIZE = 8;
@@ -74,6 +75,10 @@ export default function HistoryPage() {
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount - 1);
   const rows = filtered.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
+
+  // checkbox + date + split + actions, plus whichever optional columns are on
+  const columnCount =
+    4 + (cols.muscles ? 1 : 0) + (cols.intensity ? 1 : 0);
 
   const toggleSort = (key: SortKey) => {
     if (sortKey === key) setSortDir((d) => (d === 1 ? -1 : 1));
@@ -219,7 +224,7 @@ export default function HistoryPage() {
             variant="outline"
             size="sm"
             onClick={() => {
-              downloadFile("pulse-history.csv", sessionsToCsv(filtered), "text/csv");
+              downloadFile(CSV_FILENAME, sessionsToCsv(filtered), "text/csv");
               toast("CSV exported");
             }}
           >
@@ -292,7 +297,7 @@ export default function HistoryPage() {
             <tbody>
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={6}>
+                  <td colSpan={columnCount}>
                     <EmptyState
                       icon={<Search size={20} />}
                       title="No matching sessions"

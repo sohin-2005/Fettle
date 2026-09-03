@@ -15,8 +15,8 @@ import { Button } from "@/components/ui/button";
 import { Input, Field } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/components/ui/toast";
-import { useAuth } from "@/lib/auth";
-import { useApp } from "@/lib/store";
+import { useAuth } from "@/lib/state/auth";
+import { useApp } from "@/lib/state/store";
 import { cn } from "@/lib/utils";
 
 export function AccountDialog({

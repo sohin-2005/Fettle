@@ -18,8 +18,9 @@ import {
 import { NAV_ITEMS } from "./nav";
 import { Kbd } from "@/components/ui/badge";
 import { useToast } from "@/components/ui/toast";
-import { useTheme } from "@/components/theme";
-import { useApp } from "@/lib/store";
+import { useTheme } from "@/lib/state/theme";
+import { useApp } from "@/lib/state/store";
+import { BACKUP_FILENAME, CSV_FILENAME } from "@/lib/constants";
 import { cn, downloadFile, sessionsToCsv } from "@/lib/utils";
 
 interface Action {
@@ -105,7 +106,7 @@ export function CommandPalette({
         keywords: "export csv download spreadsheet history",
         icon: <FileSpreadsheet size={15} />,
         run: () => {
-          downloadFile("pulse-history.csv", sessionsToCsv(sessions), "text/csv");
+          downloadFile(CSV_FILENAME, sessionsToCsv(sessions), "text/csv");
           toast("CSV exported");
         },
       },
@@ -116,7 +117,7 @@ export function CommandPalette({
         keywords: "export backup json save data",
         icon: <Download size={15} />,
         run: () => {
-          downloadFile("pulse-backup.json", exportJson(), "application/json");
+          downloadFile(BACKUP_FILENAME, exportJson(), "application/json");
           toast("Backup exported");
         },
       },

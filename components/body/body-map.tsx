@@ -8,15 +8,15 @@ import {
   MUSCLES,
   MUSCLE_PATHS,
   SILHOUETTE,
-} from "@/lib/muscles";
+} from "@/lib/domain/muscles";
 import {
   colorFor,
   readiness,
   statusOf,
   STATUS_LABEL,
-} from "@/lib/recovery";
-import { INJURY_AREAS, type HealthProfile } from "@/lib/health";
-import type { MuscleKey, Session, Settings } from "@/lib/types";
+} from "@/lib/domain/recovery";
+import { INJURY_AREAS, type HealthProfile } from "@/lib/domain/health";
+import type { MuscleKey, Session, Settings } from "@/lib/domain/types";
 import { agoStr, cn } from "@/lib/utils";
 
 interface TipState {
@@ -124,7 +124,13 @@ export function BodyMap({
               onPointerEnter={(e) => setTip({ key, x: e.clientX, y: e.clientY })}
               onPointerMove={(e) => setTip({ key, x: e.clientX, y: e.clientY })}
               onPointerLeave={() => setTip(null)}
-              onFocus={() => setTip(null)}
+              // keyboard parity: tabbing to a muscle shows the same tooltip a
+              // hover does, anchored to the shape's own box
+              onFocus={(e) => {
+                const box = e.currentTarget.getBoundingClientRect();
+                setTip({ key, x: box.right, y: box.top + box.height / 2 });
+              }}
+              onBlur={() => setTip(null)}
             >
               {defs.map((p, i) => (
                 <g key={i}>
@@ -193,7 +199,7 @@ function MapTooltip({
         </p>
         <p className="flex justify-between">
           <span>Last trained</span>
-          <b className="font-semibold text-ink">{agoStr(r.last)}</b>
+          <b className="font-semibold text-ink">{agoStr(r.last, now)}</b>
         </p>
         {r.pct < 100 && (
           <p className="flex justify-between">

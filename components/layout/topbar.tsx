@@ -1,6 +1,5 @@
 "use client";
 
-import { useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -25,9 +24,10 @@ import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/badge";
 import { Dropdown, MenuItem, MenuSeparator } from "@/components/ui/dropdown";
 import { useToast } from "@/components/ui/toast";
-import { useTheme } from "@/components/theme";
-import { useAuth } from "@/lib/auth";
-import { useApp } from "@/lib/store";
+import { useTheme } from "@/lib/state/theme";
+import { useAuth } from "@/lib/state/auth";
+import { useApp } from "@/lib/state/store";
+import { BACKUP_FILENAME } from "@/lib/constants";
 import { downloadFile } from "@/lib/utils";
 
 export function Topbar({
@@ -191,7 +191,7 @@ export function Topbar({
               <MenuItem
                 icon={<Download size={14} />}
                 onClick={() => {
-                  downloadFile("pulse-backup.json", exportJson(), "application/json");
+                  downloadFile(BACKUP_FILENAME, exportJson(), "application/json");
                   toast("Backup exported");
                   close();
                 }}

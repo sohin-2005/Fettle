@@ -4,13 +4,11 @@ import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { CalendarClock, CalendarRange, MoonStar } from "lucide-react";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
-import { useApp } from "@/lib/store";
-import { SPLITS, SPLIT_MUSCLES } from "@/lib/muscles";
-import { splitScores } from "@/lib/recovery";
-import { MUSCLES, MUSCLE_KEYS } from "@/lib/muscles";
-import { colorFor, readiness } from "@/lib/recovery";
-import { useTheme } from "@/components/theme";
-import type { Session, SplitKey } from "@/lib/types";
+import { useApp } from "@/lib/state/store";
+import { MUSCLES, MUSCLE_KEYS, SPLITS, SPLIT_MUSCLES } from "@/lib/domain/muscles";
+import { colorFor, readiness, splitScores } from "@/lib/domain/recovery";
+import { useTheme } from "@/lib/state/theme";
+import type { Session, SplitKey } from "@/lib/domain/types";
 import { cn } from "@/lib/utils";
 
 const SPLIT_STYLE: Record<SplitKey, string> = {

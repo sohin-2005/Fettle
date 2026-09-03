@@ -1,10 +1,20 @@
 import { clsx, type ClassValue } from "clsx";
-import { MUSCLES } from "./muscles";
-import { guessSplit } from "./recovery";
-import type { Session } from "./types";
+import { twMerge } from "tailwind-merge";
+import { MUSCLES } from "@/lib/domain/muscles";
+import { guessSplit } from "@/lib/domain/recovery";
+import type { Session } from "@/lib/domain/types";
 
+/**
+ * Join class names AND resolve Tailwind conflicts.
+ *
+ * clsx alone just concatenates, so `cn("w-full", "w-auto")` emitted both and
+ * the winner was decided by stylesheet order rather than by intent — which is
+ * why the history filters rendered full-width despite being passed `w-auto`.
+ * twMerge makes the last class win, so a `className` prop always overrides the
+ * component's own defaults.
+ */
 export function cn(...inputs: ClassValue[]) {
-  return clsx(inputs);
+  return twMerge(clsx(inputs));
 }
 
 export function uid(): string {
@@ -41,14 +51,20 @@ export function fmtTime(ts: number): string {
   });
 }
 
-export function agoStr(ts: number | null): string {
+/**
+ * `now` is injected rather than read from `Date.now()` so this string is
+ * driven by the store's ticking clock — it stays in lockstep with the
+ * readiness percentage rendered next to it.
+ */
+export function agoStr(ts: number | null, now: number = Date.now()): string {
   if (!ts) return "Never trained";
-  const h = (Date.now() - ts) / 36e5;
+  const h = (now - ts) / 36e5;
   if (h < 1) return "Just now";
   if (h < 24) return `${Math.floor(h)}h ago`;
   return `${Math.floor(h / 24)}d ago`;
 }
 
+/** Local-time value for an `<input type="datetime-local">`. */
 export function nowLocalInput(): string {
   const d = new Date();
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
@@ -61,8 +77,13 @@ export function downloadFile(name: string, content: string, type: string) {
   const a = document.createElement("a");
   a.href = url;
   a.download = name;
+  a.rel = "noopener";
+  // Firefox only triggers the download for an anchor that is in the document,
+  // and revoking the object URL synchronously aborts the write.
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 export function sessionsToCsv(sessions: Session[]): string {

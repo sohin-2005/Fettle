@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
-import { useTheme } from "@/components/theme";
+import { useTheme } from "@/lib/state/theme";
 import { burstConfetti } from "@/components/fx/confetti";
-import { useApp } from "@/lib/store";
+import { useApp } from "@/lib/state/store";
 import {
   INTENSITIES,
   MUSCLES,
@@ -17,9 +17,9 @@ import {
   SPLITS,
   SPLIT_KEYS,
   SPLIT_MUSCLES,
-} from "@/lib/muscles";
-import { colorFor, readiness } from "@/lib/recovery";
-import type { Intensity, MuscleKey } from "@/lib/types";
+} from "@/lib/domain/muscles";
+import { colorFor, readiness } from "@/lib/domain/recovery";
+import type { Intensity, MuscleKey } from "@/lib/domain/types";
 import { cn, nowLocalInput } from "@/lib/utils";
 
 export function LogWorkoutDialog() {

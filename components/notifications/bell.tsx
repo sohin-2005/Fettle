@@ -12,8 +12,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useApp } from "@/lib/store";
-import { generateNotifications, type Notif } from "@/lib/health";
+import { useApp } from "@/lib/state/store";
+import { generateNotifications, type Notif } from "@/lib/domain/health";
 import { cn } from "@/lib/utils";
 
 const READ_KEY = "fettle.notifs.read";

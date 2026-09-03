@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Database,
   Download,
@@ -23,10 +23,17 @@ import { Input } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/tabs";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
-import { useTheme, type ThemePref } from "@/components/theme";
-import { useApp } from "@/lib/store";
-import { MUSCLES, MUSCLE_KEYS, SPLITS } from "@/lib/muscles";
+import { useTheme, type ThemePref } from "@/lib/state/theme";
+import { useAuth } from "@/lib/state/auth";
+import { useApp } from "@/lib/state/store";
+import { MUSCLES, MUSCLE_KEYS, SPLITS } from "@/lib/domain/muscles";
+import type { MuscleKey } from "@/lib/domain/types";
+import { APP_NAME, APP_VERSION, BACKUP_FILENAME, CSV_FILENAME } from "@/lib/constants";
 import { clamp, downloadFile, sessionsToCsv } from "@/lib/utils";
+
+/** Bounds for a custom recovery window, in hours. */
+const MIN_RECOVERY_H = 12;
+const MAX_RECOVERY_H = 120;
 
 const SHORTCUTS: { keys: string[]; label: string }[] = [
   { keys: ["⌘", "K"], label: "Command palette" },
@@ -52,6 +59,7 @@ export default function SettingsPage() {
     clearAll,
   } = useApp();
   const { theme, setTheme } = useTheme();
+  const { user } = useAuth();
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -116,47 +124,9 @@ export default function SettingsPage() {
               Light sessions recover 25% faster, intense ones 25% slower.
             </p>
             <ul className="space-y-2">
-              {MUSCLE_KEYS.map((k) => {
-                const override = settings.recoveryOverrides[k];
-                const value = override ?? MUSCLES[k].hours;
-                return (
-                  <li
-                    key={k}
-                    className="flex items-center gap-3 rounded-xl border border-line bg-surface2 px-3.5 py-2"
-                  >
-                    <span className="flex-1 text-[13.5px] font-semibold">
-                      {MUSCLES[k].name}
-                    </span>
-                    <Badge tone="brand">{SPLITS[MUSCLES[k].split].name}</Badge>
-                    <Input
-                      type="number"
-                      min={12}
-                      max={120}
-                      step={6}
-                      value={value}
-                      aria-label={`${MUSCLES[k].name} recovery hours`}
-                      onChange={(e) => {
-                        const v = Number(e.target.value);
-                        if (Number.isNaN(v)) return;
-                        const c = clamp(v, 12, 120);
-                        setRecoveryHours(k, c === MUSCLES[k].hours ? null : c);
-                      }}
-                      className="h-8 w-[76px] text-center font-mono text-xs"
-                    />
-                    <span className="w-4 text-[11px] text-muted2">h</span>
-                    {override !== undefined && (
-                      <button
-                        aria-label={`Reset ${MUSCLES[k].name} to default`}
-                        title="Reset to default"
-                        onClick={() => setRecoveryHours(k, null)}
-                        className="text-muted2 transition-colors hover:text-ink"
-                      >
-                        <RotateCcw size={13} />
-                      </button>
-                    )}
-                  </li>
-                );
-              })}
+              {MUSCLE_KEYS.map((k) => (
+                <RecoveryRow key={k} muscle={k} />
+              ))}
             </ul>
           </CardBody>
         </Card>
@@ -169,13 +139,15 @@ export default function SettingsPage() {
           <CardBody className="space-y-3">
             <p className="flex items-center gap-2 rounded-xl border border-ok/25 bg-ok/5 px-3.5 py-2.5 text-[12.5px] font-medium text-ok">
               <ShieldCheck size={14} className="flex-none" />
-              Local-first: {sessions.length} sessions stored on this device only.
+              {user
+                ? `${sessions.length} sessions on this device, mirrored to your own Supabase project.`
+                : `Local-first: ${sessions.length} sessions stored on this device only.`}
             </p>
             <div className="flex flex-wrap gap-2.5">
               <Button
                 size="sm"
                 onClick={() => {
-                  downloadFile("pulse-backup.json", exportJson(), "application/json");
+                  downloadFile(BACKUP_FILENAME, exportJson(), "application/json");
                   toast("Backup exported");
                 }}
               >
@@ -184,7 +156,7 @@ export default function SettingsPage() {
               <Button
                 size="sm"
                 onClick={() => {
-                  downloadFile("pulse-history.csv", sessionsToCsv(sessions), "text/csv");
+                  downloadFile(CSV_FILENAME, sessionsToCsv(sessions), "text/csv");
                   toast("CSV exported");
                 }}
               >
@@ -253,7 +225,7 @@ export default function SettingsPage() {
         <Card>
           <CardBody className="pt-5 text-center">
             <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted2">
-              FETTLE v1.1
+              {APP_NAME} v{APP_VERSION}
             </p>
             <p className="mt-1.5 text-[12.5px] text-muted">
               Train what&apos;s ready · local-first, with optional cloud sync via
@@ -275,5 +247,71 @@ export default function SettingsPage() {
         confirmLabel="Clear everything"
       />
     </div>
+  );
+}
+
+/**
+ * One editable recovery window.
+ *
+ * The input keeps its own draft string so a value can actually be typed:
+ * clamping straight from `onChange` meant the first digit of "72" was read
+ * as 7, snapped up to the minimum of 12, and the field fought the keyboard.
+ * The draft is validated and committed on blur (or Enter) instead.
+ */
+function RecoveryRow({ muscle }: { muscle: MuscleKey }) {
+  const { settings, setRecoveryHours } = useApp();
+  const override = settings.recoveryOverrides[muscle];
+  const committed = override ?? MUSCLES[muscle].hours;
+  const [draft, setDraft] = useState(String(committed));
+
+  // re-sync when the value changes from elsewhere ("restore defaults", sync)
+  useEffect(() => setDraft(String(committed)), [committed]);
+
+  const commit = () => {
+    const v = Number(draft);
+    if (draft.trim() === "" || Number.isNaN(v)) {
+      setDraft(String(committed));
+      return;
+    }
+    const c = clamp(Math.round(v), MIN_RECOVERY_H, MAX_RECOVERY_H);
+    setDraft(String(c));
+    setRecoveryHours(muscle, c === MUSCLES[muscle].hours ? null : c);
+  };
+
+  return (
+    <li className="flex items-center gap-3 rounded-xl border border-line bg-surface2 px-3.5 py-2">
+      <span className="flex-1 text-[13.5px] font-semibold">
+        {MUSCLES[muscle].name}
+      </span>
+      <Badge tone="brand">{SPLITS[MUSCLES[muscle].split].name}</Badge>
+      <Input
+        type="number"
+        inputMode="numeric"
+        min={MIN_RECOVERY_H}
+        max={MAX_RECOVERY_H}
+        step={6}
+        value={draft}
+        aria-label={`${MUSCLES[muscle].name} recovery hours`}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+        }}
+        className="h-8 w-[76px] text-center font-mono text-xs"
+      />
+      <span className="w-4 text-[11px] text-muted2">h</span>
+      {override !== undefined ? (
+        <button
+          aria-label={`Reset ${MUSCLES[muscle].name} to default`}
+          title="Reset to default"
+          onClick={() => setRecoveryHours(muscle, null)}
+          className="text-muted2 transition-colors hover:text-ink"
+        >
+          <RotateCcw size={13} />
+        </button>
+      ) : (
+        <span className="w-[13px]" aria-hidden="true" />
+      )}
+    </li>
   );
 }

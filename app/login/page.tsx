@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AnimatePresence, motion, useSpring, useTransform } from "framer-motion";
@@ -18,8 +18,8 @@ import {
 import { FettleMark } from "@/components/brand/logo";
 import { useToast } from "@/components/ui/toast";
 import { burstConfetti } from "@/components/fx/confetti";
-import { useAuth } from "@/lib/auth";
-import { useApp } from "@/lib/store";
+import { useAuth } from "@/lib/state/auth";
+import { useApp } from "@/lib/state/store";
 import { cn } from "@/lib/utils";
 
 type Mode = "signin" | "signup";

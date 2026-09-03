@@ -19,9 +19,10 @@ import {
 import { FettleMark } from "@/components/brand/logo";
 import { BodyMap } from "@/components/body/body-map";
 import { Button } from "@/components/ui/button";
-import { useTheme } from "@/components/theme";
-import { EMPTY_HEALTH } from "@/lib/health";
-import type { Session } from "@/lib/types";
+import { useTheme } from "@/lib/state/theme";
+import { EMPTY_HEALTH } from "@/lib/domain/health";
+import type { Session } from "@/lib/domain/types";
+import { APP_VERSION } from "@/lib/constants";
 import { uid } from "@/lib/utils";
 
 /* verified free animations — LottieFiles CDN (Lottie Simple License) */
@@ -280,9 +281,16 @@ export default function WelcomePage() {
 
       {/* ============ final CTA ============ */}
       <section className="relative z-10 mx-auto max-w-3xl px-5 py-20 text-center">
-        <motion.div {...fadeUp} className="relative overflow-hidden rounded-3xl border border-line bg-surface p-10 shadow-lift">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-brand/15 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-brand2/15 blur-3xl" />
+        <motion.div {...fadeUp} className="relative rounded-3xl border border-line bg-surface p-10 shadow-lift">
+          {/* clipped in its own layer — see the note in FocusCard: overflow-hidden
+              on a box that also holds the CTA buttons gets scrolled on focus */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl"
+          >
+            <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-brand/15 blur-3xl" />
+            <div className="absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-brand2/15 blur-3xl" />
+          </div>
           <Timer size={26} className="mx-auto text-brand" />
           <h2 className="mt-4 text-[26px] font-extrabold tracking-tight">
             Your muscles are recovering right now.
@@ -303,7 +311,7 @@ export default function WelcomePage() {
           <Link href="/" className="underline-offset-2 hover:underline">
             fettle
           </Link>{" "}
-          v1.3
+          v{APP_VERSION}
         </p>
       </section>
     </div>

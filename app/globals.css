@@ -156,14 +156,6 @@ html.theme-transition * {
   stroke-dasharray: 4 3;
 }
 
-/* premium gradient text */
-.gradient-text {
-  background: linear-gradient(90deg, var(--brand-2), var(--brand));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 /* animated shimmer gradient text */
 .gradient-text-animated {
   background: linear-gradient(90deg, var(--brand-2), var(--brand), var(--brand-2));
@@ -188,13 +180,6 @@ html.theme-transition * {
   30% { transform: scale(1.12) rotate(2deg); }
   60% { transform: scale(0.96) rotate(-1deg); }
 }
-
-/* gentle float for hero elements */
-@keyframes float-y {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
-.float-y { animation: float-y 3.5s ease-in-out infinite; }
 
 /* ============ apple-fitness style login primitives ============ */
 @keyframes sheen-sweep {
@@ -224,23 +209,6 @@ html.theme-transition * {
   50% { opacity: 0.9; }
 }
 .ring-glow { animation: ring-glow 4s ease-in-out infinite; }
-
-/* squat fallback animation (login hero) */
-@keyframes squat-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(14px); }
-}
-.squat { animation: squat-bob 1.6s ease-in-out infinite; }
-@keyframes leg-bend-l {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-14deg); }
-}
-@keyframes leg-bend-r {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(14deg); }
-}
-.leg-l { transform-origin: 54px 72px; animation: leg-bend-l 1.6s ease-in-out infinite; }
-.leg-r { transform-origin: 66px 72px; animation: leg-bend-r 1.6s ease-in-out infinite; }
 
 /* subtle grid backdrop for hero areas */
 .hero-grid {

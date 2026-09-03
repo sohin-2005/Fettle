@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
-import { useApp } from "@/lib/store";
+import { useApp } from "@/lib/state/store";
 import {
   bmi,
   cautionsFor,
@@ -31,7 +31,7 @@ import {
   INJURY_AREAS,
   proteinTarget,
   recommendationsFor,
-} from "@/lib/health";
+} from "@/lib/domain/health";
 import {
   addPhoto,
   deletePhoto,
@@ -40,9 +40,12 @@ import {
 } from "@/lib/photos";
 import { cn, fmtDate } from "@/lib/utils";
 
+/** Progress photos live in IndexedDB; cap them so one huge upload can't
+ *  blow the browser's storage quota for the whole origin. */
+const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+
 export default function HealthPage() {
   const { hydrated, health, setOnboardOpen } = useApp();
-  const { toast } = useToast();
 
   if (!hydrated) {
     return (
@@ -276,30 +279,61 @@ function ProgressPhotos() {
   const [confirmId, setConfirmId] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  /** Blob URLs handed out by listPhotos(). They are held by the browser until
+   *  explicitly revoked, so every refresh (and unmount) must release the
+   *  previous batch or the tab leaks the full-size image for each photo. */
+  const urlsRef = useRef<string[]>([]);
+
   const refresh = useCallback(async () => {
+    let next: ProgressPhoto[];
     try {
-      setPhotos(await listPhotos());
+      next = await listPhotos();
     } catch {
-      setPhotos([]);
+      next = [];
     }
+    urlsRef.current.forEach((u) => URL.revokeObjectURL(u));
+    urlsRef.current = next.map((p) => p.url);
+    setPhotos(next);
   }, []);
 
   useEffect(() => {
     refresh();
+    return () => {
+      urlsRef.current.forEach((u) => URL.revokeObjectURL(u));
+      urlsRef.current = [];
+    };
   }, [refresh]);
 
   const upload = async (files: FileList | null) => {
     if (!files?.length) return;
+    let added = 0;
+    let rejected = false;
     for (const f of Array.from(files)) {
-      if (!f.type.startsWith("image/")) continue;
-      if (f.size > 8 * 1024 * 1024) {
-        toast("Image too large (max 8 MB)", "error");
+      if (!f.type.startsWith("image/")) {
+        rejected = true;
         continue;
       }
-      await addPhoto(f);
+      if (f.size > MAX_PHOTO_BYTES) {
+        toast("Image too large (max 8 MB)", "error");
+        rejected = true;
+        continue;
+      }
+      try {
+        await addPhoto(f);
+        added++;
+      } catch {
+        toast("Couldn't save that photo", "error");
+        rejected = true;
+      }
     }
-    await refresh();
-    toast("Photo added to your timeline");
+    if (added) {
+      await refresh();
+      toast(
+        added === 1 ? "Photo added to your timeline" : `${added} photos added`
+      );
+    } else if (!rejected) {
+      toast("No images to add", "error");
+    }
   };
 
   const first = photos?.[0];

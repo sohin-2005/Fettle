@@ -8,8 +8,9 @@ import { NAV_ITEMS, NAV_SECTIONS } from "./nav";
 import { FettleMark } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/badge";
-import { useApp } from "@/lib/store";
-import { currentStreak } from "@/lib/recovery";
+import { useApp } from "@/lib/state/store";
+import { currentStreak } from "@/lib/domain/recovery";
+import { APP_VERSION } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 export function Logo({ small }: { small?: boolean }) {
@@ -132,7 +133,7 @@ export function SidebarContent({
         </Button>
         {!collapsed && (
           <p className="text-center text-[10.5px] font-medium italic text-muted2">
-            v1.2 — made with chalk &amp; coffee
+            v{APP_VERSION} — made with chalk &amp; coffee
           </p>
         )}
       </div>
